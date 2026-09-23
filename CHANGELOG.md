@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Versions 3.2.0 and earlier are upstream releases by Papaki (Enartia S.A.).
 
+## [3.3.2] - 2026-09-23
+
+### Fixed
+
+- Two bank returns sent the customer back to the checkout with no message: a return to the success URL with a non-zero `ResultCode`, and one whose signature did not match. Both marked the order failed, but the notice was added with `wc_add_notice()`, which cannot reach the customer because the bank posts back cross-site without the session cookie. They now redirect with `pb_notice=failed`, like the fail return, so the customer sees "Η συναλλαγή δεν ήταν επιτυχής, δε λάβαμε πληρωμή. Παρακαλώ δοκιμάστε ξανά."
+
 ## [3.3.1] - 2026-09-17
 
 ### Fixed

@@ -1042,13 +1042,14 @@ class WC_Piraeusbank_Gateway extends \WC_Payment_Gateway {
                 $message_type = 'error';
                 $this->set_message( $order, $message, $message_type );
 
-                wc_add_notice( __( 'Payment error:', Application::PLUGIN_NAMESPACE ) . $message, $message_type );
                 $order->update_status( 'failed' );
 
                 $this->safe_log( '---- Piraeus Error -----', $message . ' ResultCode !== 0' );
 
-                $checkout_url = wc_get_checkout_url();
-                wp_redirect( $checkout_url );
+                // The bank posts back cross-site, so the session cookie is not sent and a
+                // wc_add_notice() here never reaches the customer. Carry the notice in the
+                // redirect instead, as the fail and cancel returns do.
+                wp_redirect( add_query_arg( 'pb_notice', 'failed', wc_get_checkout_url() ) );
                 exit;
             }
 
@@ -1129,8 +1130,9 @@ class WC_Piraeusbank_Gateway extends \WC_Payment_Gateway {
 					WC()->session->set( 'pb_pending_order_id', null );
 				}
 
-				$checkout_url = wc_get_checkout_url();
-				wp_redirect( $checkout_url );
+				// Without the notice the customer landed on the checkout with no word that
+				// the payment had failed (see the ResultCode branch above).
+				wp_redirect( add_query_arg( 'pb_notice', 'failed', wc_get_checkout_url() ) );
 				exit;
 			}
 

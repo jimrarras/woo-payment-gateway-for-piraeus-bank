@@ -3,7 +3,7 @@
   Plugin Name: Piraeus Bank WooCommerce Payment Gateway
   Plugin URI: https://github.com/jimrarras/woo-payment-gateway-for-piraeus-bank
   Description: Accept Visa, Mastercard and Maestro cards, plus Google Pay and IRIS instant payments, through the Piraeus Bank Paycenter hosted payment page.
-  Version: 3.3.1
+  Version: 3.3.2
   Author: Dimitrios Rarras, based on the plugin by Papaki (Enartia S.A.)
   Author URI: https://jimrarras.com
   License: GPL-3.0-or-later
