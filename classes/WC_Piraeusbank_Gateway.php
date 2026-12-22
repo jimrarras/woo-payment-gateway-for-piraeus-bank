@@ -1397,6 +1397,17 @@ class WC_Piraeusbank_Gateway extends \WC_Payment_Gateway {
      * @return bool
      */
     public function validate_fields() {
+        // The "pay for order" page (the link in payment reminders) has no billing fields: the address
+        // is already on the order. Checking $_POST there refused every payment with five messages the
+        // customer could do nothing about.
+        if ( isset( $_POST['woocommerce_pay'] ) ) {
+            return true;
+        }
+
+        // Fields WooCommerce requires itself already get its own, translated message. Only report the
+        // ones it does not require, or the customer reads the same error twice, once in English.
+        $checkout_fields = function_exists( 'WC' ) && WC()->checkout() ? WC()->checkout()->get_checkout_fields( 'billing' ) : [];
+
         $requiredFields = [
             'billing_email'     => 'E-mail address',
             'billing_city'      => 'Billing town/city',
@@ -1422,10 +1433,12 @@ class WC_Piraeusbank_Gateway extends \WC_Payment_Gateway {
                     return false;
                 }
 
-                wc_add_notice(
-                    __( $info . ' is a mandatory field!' ),
-                    'error'
-                );
+                if ( empty( $checkout_fields[ $field ]['required'] ) ) {
+                    wc_add_notice(
+                        __( $info . ' is a mandatory field!' ),
+                        'error'
+                    );
+                }
                 $validation_failed = true;
             }
         }
